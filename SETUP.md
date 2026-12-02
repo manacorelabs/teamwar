@@ -108,7 +108,11 @@ Type these in **your own LIVE chat** (only works if you did step 9 in Part 2):
 
 Your moderators can use them too, unless you untick **Mods can use commands**.
 
-> 🧪 **Beta:** chat commands are new. If one does nothing, please report it (Part 8).
+> ⚠️ **Commands only work while you are actually LIVE.** TikFinity only passes chat along during a live stream, not in a preview or while offline.
+> Your **@name** in settings must match your TikTok username exactly (the `@` and capitals don't matter).
+> Change your @name? Copy the overlay link again and update the source in your streaming app.
+
+> 🧪 **Beta:** chat commands are new. If one does nothing while you're live, please report it (Part 8).
 
 ---
 
