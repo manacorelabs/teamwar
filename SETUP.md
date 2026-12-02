@@ -140,7 +140,7 @@ Make sure you pasted the **whole** link: it starts with `https://` and contains 
 Make the source box wider. The overlay scales to fit the box.
 
 **Scores from a test are still showing**
-They clear automatically the next time you go live. To clear them now, open the overlay link in Chrome with `?controls=1` (see above) and click **Reset battle**.
+They clear automatically the next time you go live (with **New battle when I go live** ticked). A "reset now" button is coming.
 
 ---
 
