@@ -19,7 +19,7 @@
     redGifts: ['Rose', 'Finger Heart', 'Doughnut', 'Cap', 'Hand Hearts', 'Confetti', 'Corgi', 'Money Gun'],
     blueGifts: ['TikTok', 'Galaxy', 'Shield', 'Heart Me', 'Ice Cream Cone'],
     unknownGifts: 'ignore',   // ignore | red | blue
-    engineUrl: '',            // e.g. http://localhost:8790 -> teams come from the NG4 effects (punish/help)
+    engineUrl: '',            // optional local gift relay; leave empty to read TikFinity directly
     tikfinityUrl: 'ws://localhost:21213/',
     hostUsername: '',         // your TikTok @name: lets you type !teamreset / !roundstart / !roundend in chat
     modCommands: true,        // moderators can use those commands too
@@ -95,7 +95,7 @@
     return isHost || isMod ? action : null;
   }
 
-  // engineKinds: optional { giftName: 'punish' | 'help' } from the NG4 engine.
+  // engineKinds: optional { giftName: 'punish' | 'help' } from an optional gift relay.
   function teamFor(cfg, giftName, engineKinds) {
     if (engineKinds && engineKinds[giftName]) return engineKinds[giftName] === 'help' ? 'blue' : 'red';
     if (cfg.redGifts.includes(giftName)) return 'red';

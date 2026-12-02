@@ -79,8 +79,7 @@
       <label class="wide">Your TikTok @name <input name="hostUsername" placeholder="@yourname"></label>
       <label>Mods can use commands <input name="modCommands" type="checkbox"></label>
       <p class="hint">Type in your own LIVE chat: <b>!teamreset</b> (new battle), <b>!roundstart</b>, <b>!roundend</b>.</p>
-      <label class="wide">NG4 engine (optional) <input name="engineUrl" placeholder="http://localhost:8790"></label>
-      <p class="hint">With the engine set, gifts mapped to punishments go red and helps go blue automatically.</p>
+      <label class="wide">Gift relay (advanced, leave empty) <input name="engineUrl" placeholder=""></label>
     </fieldset>
   </form>
 
@@ -103,8 +102,10 @@
       <div class="row">
         <input id="link" readonly aria-label="Overlay link">
         <button type="button" class="primary" id="copy">Copy overlay link</button>
+        <button type="button" id="copyTest">Copy test link (fake gifts)</button>
         <span id="copied">Copied</span>
       </div>
+      <p class="hint"><b>Test link:</b> same overlay, but fake gifts arrive every 1–2 seconds so you can check size and placement in LIVE Studio or OBS. Fake scores are kept apart from your real battle. Swap in the real link before you go live.</p>
       <p class="hint">Paste the link into TikTok LIVE Studio (Link source) or OBS (Browser source, same size as your canvas: 1080×1920 portrait or 1920×1080 landscape). Settings live inside the link, so save it somewhere.</p>
       <p class="hint">Something broken or missing? <a href="https://github.com/manacorelabs/teamwar/issues/new/choose" target="_blank" rel="noopener" style="color:var(--accent)">Report a problem or idea</a> (free GitHub account needed).</p>
     </div>
@@ -180,12 +181,12 @@
   new ResizeObserver(fit).observe(pvBox);
 
   const bc = 'BroadcastChannel' in window ? new BroadcastChannel('teamwar') : null;
-  const names = { red: ['opp_lord', 'chaosgremlin'], blue: ['ninjamom', 'healbot'] };
+  const names = { red: ['opp_lord', 'chaosgremlin'], blue: ['bestfan', 'healbot'] };
   document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
     const t = b.dataset.t;
     bc && bc.postMessage({ type: 'gift', team: t, gift: { user: names[t][Math.floor(Math.random() * 2)], avatar: '', giftName: 'Test', diamonds: Number(b.dataset.d), count: 1 } });
   });
-  // Round controls: the preview here (BroadcastChannel) and, through the engine, the overlay in LIVE Studio/OBS.
+  // Round controls: the preview here (BroadcastChannel) and, through a gift relay, the overlay in LIVE Studio/OBS.
   const control = (type) => {
     bc && bc.postMessage({ type });
     if (cfg.engineUrl) fetch(cfg.engineUrl.replace(/\/$/, '') + '/team/' + type, { method: 'POST', mode: 'no-cors' }).catch(() => {});
@@ -193,6 +194,15 @@
   document.getElementById('startRound').onclick = () => control('startRound');
   document.getElementById('endRound').onclick = () => control('endRound');
   document.getElementById('reset').onclick = () => control('reset');
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    const c = document.getElementById('copied');
+    c.style.opacity = 1;
+    setTimeout(() => (c.style.opacity = 0), 1500);
+  };
+  document.getElementById('copyTest').onclick = () => copyText(document.getElementById('link').value.replace('overlay.html#', 'overlay.html?demo=1#'));
   document.getElementById('copy').onclick = async () => {
     const link = document.getElementById('link');
     try { await navigator.clipboard.writeText(link.value); } catch (e) { link.select(); document.execCommand('copy'); }

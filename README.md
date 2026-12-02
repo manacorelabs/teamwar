@@ -12,6 +12,10 @@ Red team (punishers) vs blue team (helpers) tug-of-war bar for TikTok LIVE. View
 4. Click **Copy overlay link**.
 5. Paste it into **TikTok LIVE Studio** (Add source → Link) or **OBS** (Browser source). The overlay resizes to fit the box.
 
+## Test it first (no real gifts needed)
+
+Click **Copy test link (fake gifts)** and paste that into your streaming app instead. Fake gifts arrive every 1–2 seconds, so you can check size and placement. Fake scores stay separate from your real battle. Swap in the real link before you go live.
+
 ## Chat commands (you and your mods)
 
 - `!teamreset`: new battle, scores to zero

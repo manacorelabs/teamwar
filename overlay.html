@@ -158,7 +158,8 @@
   $('boards').style.display = cfg.showBoards ? '' : 'none';
 
   // ---------- state (survives a browser-source refresh) ----------
-  const KEY = 'teamwar-state';
+  // Test links (?demo=1) keep their fake scores apart from the real battle.
+  const KEY = params.get('demo') === '1' ? 'teamwar-demo-state' : 'teamwar-state';
   let state;
   try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!state || !state.points) state = TW.newState(cfg, Date.now());
@@ -232,7 +233,7 @@
     pop(team, `+${p.toLocaleString()} @${gift.user}`);
   }
 
-  // NG4 engine (optional): gift -> effect -> punish/help decides the team.
+  // Gift relay (optional, advanced): a local server that says which gifts are punish/help.
   if (cfg.engineUrl) {
     fetch(cfg.engineUrl.replace(/\/$/, '') + '/effects').then((r) => r.json()).then((fx) => {
       engineKinds = {};
@@ -240,7 +241,7 @@
     }).catch(() => {});
   }
 
-  // Engine mode: the engine already listens to TikFinity, so it is the only gift
+  // Relay mode: the relay already listens to TikFinity, so it is the only gift
   // source (no double counting), and its simulator gifts show up here too.
   let connected = false;
   if (cfg.engineUrl) {
@@ -278,7 +279,7 @@
     ws.onerror = () => {};
   }
   function status(src) {
-    const name = src === 'engine' || cfg.engineUrl ? 'NG4 engine' : 'TikFinity';
+    const name = src === 'engine' || cfg.engineUrl ? 'gift relay' : 'TikFinity';
     $('conn').textContent = connected ? `● ${name} connected` : `○ ${name} not connected (test buttons still work)`;
   }
   status();
@@ -292,7 +293,7 @@
     if (m.data.type === 'endRound') endRound();
     if (m.data.type === 'startRound') startRound();
   };
-  const testNames = { red: ['opp_lord', 'chaosgremlin', 'sir_trolls'], blue: ['ninjamom', 'healbot', 'good_vibes'] };
+  const testNames = { red: ['opp_lord', 'chaosgremlin', 'sir_trolls'], blue: ['bestfan', 'healbot', 'good_vibes'] };
   document.querySelectorAll('#controls [data-t]').forEach((b) => b.onclick = () => {
     const t = b.dataset.t;
     onGift({ user: testNames[t][Math.floor(Math.random() * 3)], avatar: '', giftName: 'Test', diamonds: Number(b.dataset.d), count: 1 }, t);
