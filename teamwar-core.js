@@ -23,6 +23,7 @@
     tikfinityUrl: 'ws://localhost:21213/',
     hostUsername: '',         // your TikTok @name: lets you type !teamreset / !roundstart / !roundend in chat
     modCommands: true,        // moderators can use those commands too
+    resetOnLive: true,        // start a new battle each time the stream goes live
   };
 
   const FONTS = ['Bebas Neue', 'Anton', 'Oswald', 'Russo One', 'Bangers', 'Teko', 'Rajdhani', 'Press Start 2P', 'Bahnschrift'];
@@ -79,6 +80,15 @@
       diamonds: Number(pick(d.diamondCount, g.diamondCount, d.diamond_count, d.coins)) || 0,
       count: Number(pick(d.repeatCount, d.repeat_count, d.comboCount)) || 1,
     };
+  }
+
+  // Call on every TikFinity live-status update. Returns true when a new stream just
+  // started (offline -> live) and the battle should reset. Unknown -> live (e.g. the
+  // overlay refreshed mid-stream) keeps the scores.
+  function liveChange(cfg, state, isLive) {
+    const was = state.lastLive;
+    state.lastLive = isLive === true;
+    return !!cfg.resetOnLive && was === false && isLive === true;
   }
 
   // Streamer/mod chat commands -> 'reset' | 'startRound' | 'endRound' | null.
@@ -175,7 +185,7 @@
     return endRound(cfg, state, now);
   }
 
-  const api = { DEFAULTS, FONTS, merge, encodeConfig, decodeConfig, parseTikfinity, teamFor, points, newState, addGift, board, share, checkRound, endRound, startRound, parseCommand };
+  const api = { DEFAULTS, FONTS, merge, encodeConfig, decodeConfig, parseTikfinity, teamFor, points, newState, addGift, board, share, checkRound, endRound, startRound, parseCommand, liveChange };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TeamWar = api;
 })(typeof window !== 'undefined' ? window : globalThis);

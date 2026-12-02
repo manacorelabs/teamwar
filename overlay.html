@@ -253,6 +253,7 @@
         const data = JSON.parse(m.data);
         if (data.teampoints) onGift({ user: data.teampoints.user || 'someone', avatar: '', giftName: 'TikFinity action',
           diamonds: Number(data.teampoints.points) || 1, count: 1 }, data.teampoints.team);
+        if (typeof data.live === 'boolean') onLive(data.live);
         if (data.chat) runCommand(TW.parseCommand(cfg, { event: 'chat', data: data.chat }));
         if (data.teamwar === 'reset') resetAll();
         if (data.teamwar === 'endRound') endRound();
@@ -273,6 +274,7 @@
       try {
         const msg = JSON.parse(m.data);
         runCommand(TW.parseCommand(cfg, msg));
+        if (msg.event === 'liveStatusChange' && msg.data && typeof msg.data.isLive === 'boolean') onLive(msg.data.isLive);
         const g = TW.parseTikfinity(msg);
         if (g) onGift(g);
       } catch (e) {}
@@ -303,7 +305,9 @@
   function runCommand(cmd) {
     if (cmd === 'reset') resetAll(); else if (cmd === 'startRound') startRound(); else if (cmd === 'endRound') endRound();
   }
-  function resetAll() { state = TW.newState(cfg, Date.now()); save(); render(); }
+  function resetAll() { const lastLive = state.lastLive; state = TW.newState(cfg, Date.now()); state.lastLive = lastLive; save(); render(); }
+  // TikFinity live status: a new stream (offline -> live) starts a new battle.
+  function onLive(isLive) { if (TW.liveChange(cfg, state, isLive)) resetAll(); else save(); }
   function endRound() { const w = TW.endRound(cfg, state, Date.now()); save(); render(); banner(w); }
   function startRound() { TW.startRound(cfg, state, Date.now()); save(); render(); }
   $('startRound').onclick = startRound;

@@ -65,6 +65,8 @@
     <fieldset><legend>Rounds</legend>
       <label>Round length (s) <input name="roundSeconds" type="number" min="0" step="10"></label>
       <p class="hint">0 = no rounds: one endless battle, no timer (default).</p>
+      <label>New battle when I go live <input name="resetOnLive" type="checkbox"></label>
+      <p class="hint">Scores reset to 0 each time your stream starts. Refreshing mid-stream keeps them.</p>
       <label>Auto-start next round <input name="autoNextRound" type="checkbox"></label>
       <p class="hint">Off: when a round ends, the overlay waits until you press Start round.</p>
       <label>Win text <input name="winBanner"></label>

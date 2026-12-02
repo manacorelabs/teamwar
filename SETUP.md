@@ -92,7 +92,8 @@ The test link runs the same overlay with **fake gifts every 1–2 seconds**, so 
 - Gifts on the **red list** push red, gifts on the **blue list** push blue.
 - **Points = coin value × how many sent.** A Rose (1 coin) = 1 point, and a 10-Rose streak = 10 points.
 - Streaks count **once the streak finishes**, so there can be a short delay. That's normal.
-- Scores **survive** if your streaming app refreshes or restarts. Use `!teamreset` to start fresh.
+- **Every stream starts a new battle automatically** (0 vs 0) when you go live. Untick **New battle when I go live** in settings if you'd rather keep scores across streams.
+- Scores **survive** if your streaming app refreshes or restarts mid-stream.
 
 ---
 
@@ -139,7 +140,7 @@ Make sure you pasted the **whole** link: it starts with `https://` and contains 
 Make the source box wider. The overlay scales to fit the box.
 
 **Scores from a test are still showing**
-Type `!teamreset` in chat, or open the overlay link in Chrome with `?controls=1` (see above) and click **Reset battle**.
+They clear automatically the next time you go live. To clear them now, open the overlay link in Chrome with `?controls=1` (see above) and click **Reset battle**.
 
 ---
 
