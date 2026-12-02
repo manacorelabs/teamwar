@@ -107,6 +107,13 @@
         <button type="button" id="copyTest">Copy test link (fake gifts)</button>
         <span id="copied">Copied</span>
       </div>
+      <div class="row">
+        <input id="remote" readonly aria-label="Remote control link">
+        <button type="button" id="copyRemote">Copy remote control link</button>
+        <a id="openRemote" href="#" target="_blank" rel="noopener"><button type="button">Open remote</button></a>
+        <button type="button" id="newKey">New remote key</button>
+      </div>
+      <p class="hint"><b>Remote control:</b> open this link on your phone (or any browser) to <b>Reset battle</b>, <b>Start round</b> or <b>End round</b> while you're live. Keep it private. It only works with an overlay link copied after this key was made, so after <b>New remote key</b>, copy the overlay link again and update your streaming app.</p>
       <p class="hint"><b>Test link:</b> same overlay, but fake gifts arrive every 1–2 seconds so you can check size and placement in LIVE Studio or OBS. Fake scores are kept apart from your real battle. Swap in the real link before you go live.</p>
       <p class="hint">Paste the link into TikTok LIVE Studio (Link source) or OBS (Browser source, same size as your canvas: 1080×1920 portrait or 1920×1080 landscape). Settings live inside the link, so save it somewhere.</p>
       <p class="hint">Something broken or missing? <a href="https://github.com/manacorelabs/teamwar/issues/new/choose" target="_blank" rel="noopener" style="color:var(--accent)">Report a problem or idea</a> (free GitHub account needed).</p>
@@ -123,6 +130,7 @@
   let cfg;
   try { cfg = TW.merge(TW.DEFAULTS, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch (e) { cfg = TW.merge(TW.DEFAULTS, {}); }
   if (location.hash.length > 1) cfg = TW.decodeConfig(location.hash.slice(1)); // open an existing link's settings
+  if (!cfg.controlKey) cfg.controlKey = TW.makeControlKey(); // private remote-control channel
 
   const fontSel = f.elements.font;
   for (const name of TW.FONTS) fontSel.add(new Option(name, name));
@@ -154,12 +162,16 @@
   }
 
   const base = new URL('overlay.html', location.href).href;
+  const remoteBase = new URL('control.html', location.href).href;
   let timer;
   function update() {
     read();
     localStorage.setItem(SAVE, JSON.stringify(cfg));
     const code = TW.encodeConfig(cfg);
     document.getElementById('link').value = base + '#' + code;
+    const remote = remoteBase + '#' + cfg.controlKey;
+    document.getElementById('remote').value = remote;
+    document.getElementById('openRemote').href = remote;
     clearTimeout(timer); // don't reload the preview on every keystroke
     timer = setTimeout(() => { document.getElementById('pv').src = base + '?preview=' + Date.now() + '#' + code; }, 250);
   }
@@ -203,6 +215,12 @@
     const c = document.getElementById('copied');
     c.style.opacity = 1;
     setTimeout(() => (c.style.opacity = 0), 1500);
+  };
+  document.getElementById('copyRemote').onclick = () => copyText(document.getElementById('remote').value);
+  document.getElementById('newKey').onclick = () => {
+    if (!confirm('Make a new remote key? The old remote link stops working, and you must copy the overlay link again and update your streaming app.')) return;
+    cfg.controlKey = TW.makeControlKey();
+    update();
   };
   document.getElementById('copyTest').onclick = () => copyText(document.getElementById('link').value.replace('overlay.html#', 'overlay.html?demo=1#'));
   document.getElementById('copy').onclick = async () => {

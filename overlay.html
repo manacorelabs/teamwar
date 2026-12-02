@@ -289,6 +289,13 @@
   status();
   connect();
 
+  // Remote control (control.html, e.g. on your phone) through a private ntfy.sh channel.
+  // Only "reset", "startRound" and "endRound" do anything; the browser reconnects by itself.
+  if (cfg.controlKey) {
+    const remote = new EventSource(TW.RELAY + encodeURIComponent(cfg.controlKey) + '/sse');
+    remote.onmessage = (m) => runCommand(TW.parseRemote(m.data));
+  }
+
   // Test gifts from the settings page (same browser) or the buttons below
   const bc = 'BroadcastChannel' in window ? new BroadcastChannel('teamwar') : null;
   if (bc) bc.onmessage = (m) => {

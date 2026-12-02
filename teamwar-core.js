@@ -24,6 +24,7 @@
     hostUsername: '',         // your TikTok @name: lets you type !teamreset / !roundstart / !roundend in chat
     modCommands: true,        // moderators can use those commands too
     resetOnLive: true,        // start a new battle each time the stream goes live
+    controlKey: '',           // private remote-control channel (ntfy.sh topic); settings fills it in
   };
 
   const FONTS = ['Bebas Neue', 'Anton', 'Oswald', 'Russo One', 'Bangers', 'Teko', 'Rajdhani', 'Press Start 2P', 'Bahnschrift'];
@@ -80,6 +81,24 @@
       diamonds: Number(pick(d.diamondCount, g.diamondCount, d.diamond_count, d.coins)) || 0,
       count: Number(pick(d.repeatCount, d.repeat_count, d.comboCount)) || 1,
     };
+  }
+
+  // Remote control: control.html posts one word to https://ntfy.sh/<controlKey>,
+  // the overlay listens there. Only these exact words do anything.
+  const RELAY = 'https://ntfy.sh/';
+  const REMOTE_ACTIONS = ['reset', 'startRound', 'endRound'];
+  function makeControlKey() {
+    const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    const bytes = new Uint8Array(24);
+    (root.crypto || require('node:crypto').webcrypto).getRandomValues(bytes);
+    return 'teamwar-' + Array.from(bytes, (b) => abc[b % abc.length]).join('');
+  }
+  function parseRemote(data) {
+    let m;
+    try { m = JSON.parse(data); } catch (e) { return null; }
+    if (!m || m.event !== 'message') return null;
+    const word = String(m.message || '').trim();
+    return REMOTE_ACTIONS.includes(word) ? word : null;
   }
 
   // Call on every TikFinity live-status update. Returns true when a new stream just
@@ -185,7 +204,7 @@
     return endRound(cfg, state, now);
   }
 
-  const api = { DEFAULTS, FONTS, merge, encodeConfig, decodeConfig, parseTikfinity, teamFor, points, newState, addGift, board, share, checkRound, endRound, startRound, parseCommand, liveChange };
+  const api = { DEFAULTS, FONTS, merge, encodeConfig, decodeConfig, parseTikfinity, teamFor, points, newState, addGift, board, share, checkRound, endRound, startRound, parseCommand, liveChange, makeControlKey, parseRemote, RELAY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TeamWar = api;
 })(typeof window !== 'undefined' ? window : globalThis);

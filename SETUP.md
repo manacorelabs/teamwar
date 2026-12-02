@@ -44,6 +44,7 @@ You do **not** need to install anything from us. Team War is a web page.
 9. **Connections → Your TikTok @name**: type your username (for example `@yourname`). This lets you control the battle from your own chat (Part 6).
    - Leave **TikFinity address** as it is.
    - Leave **Gift relay** **empty**.
+   - Your private **remote control link** is made automatically (more in Part 6).
 10. Use the **test buttons** under the preview (*Test: Rose → red*, etc.) to see it move.
 
 ✅ **Check:** the preview shows your names and colors, and the test buttons move the bar.
@@ -97,23 +98,28 @@ The test link runs the same overlay with **fake gifts every 1–2 seconds**, so 
 
 ---
 
-## Part 6: Chat commands (you and your mods)
+## Part 6: Remote control: reset and rounds from your phone
 
-Type these in **your own LIVE chat** (only works if you did step 9 in Part 2):
+The settings page makes a private **remote control link** for you.
 
-| Type this | What happens |
+1. On the settings page, click **Copy remote control link** (or **Open remote**).
+2. Open it on your **phone** (text or DM it to yourself) or in any browser. Tip: "Add to Home Screen" makes it one tap.
+3. While you're live, tap:
+
+| Button | What happens |
 |---|---|
-| `!teamreset` | New battle. Scores go to 0. |
-| `!roundstart` | Starts a timed round (only if you set a round length). |
-| `!roundend` | Ends the round now and shows the winner banner. |
+| **RESET BATTLE** | New battle. Scores go to 0 vs 0. (It asks you to confirm.) |
+| **START ROUND** | Starts a timed round (only if you set a round length). |
+| **END ROUND** | Ends the round now and shows the winner banner. |
 
-Your moderators can use them too, unless you untick **Mods can use commands**.
+You'll see **✓ Battle reset** on the remote, and the overlay changes within a second or two.
 
-> ⚠️ **Commands only work while you are actually LIVE.** TikFinity only passes chat along during a live stream, not in a preview or while offline.
-> Your **@name** in settings must match your TikTok username exactly (the `@` and capitals don't matter).
-> Change your @name? Copy the overlay link again and update the source in your streaming app.
+> ⚠️ **The remote only works with an overlay link copied *after* the remote key was made.** If you set up Team War before the remote existed, click **Copy overlay link** again and update the source in your streaming app (one time only).
+> 🔒 **Keep both links private.** Anyone with them can reset your battle. If a link leaks, click **New remote key**, then copy the overlay link again and update your streaming app.
 
-> 🧪 **Beta:** chat commands are new. If one does nothing while you're live, please report it (Part 8).
+### Chat commands (beta, backup option)
+
+If you entered your **@name** (Part 2, step 9), you and your mods can also type `!teamreset`, `!roundstart` and `!roundend` in your LIVE chat. **Heads-up:** in our testing, TikTok didn't pass chat messages along to TikFinity, so these may do nothing. Use the remote instead. If they work for you, tell us (Part 8)!
 
 ---
 
@@ -136,11 +142,14 @@ Your moderators can use them too, unless you untick **Mods can use commands**.
 **"Enter correct URL" in LIVE Studio**
 Make sure you pasted the **whole** link: it starts with `https://` and contains `overlay.html#`. Paste it into Chrome first to confirm it works.
 
+**The remote says ✓ but the overlay didn't change**
+Your overlay link is older than your remote key. Copy the overlay link again from settings and update the source in your streaming app.
+
 **It's cut off or tiny**
 Make the source box wider. The overlay scales to fit the box.
 
 **Scores from a test are still showing**
-They clear automatically the next time you go live (with **New battle when I go live** ticked). A "reset now" button is coming.
+Tap **RESET BATTLE** on your remote (Part 6). They also clear automatically the next time you go live (with **New battle when I go live** ticked).
 
 ---
 
@@ -161,3 +170,4 @@ Helpful details to include: LIVE Studio or OBS, portrait or landscape, what you 
 - Your gifts and viewer names stay on **your PC**. Team War reads them from TikFinity locally.
 - The page only loads fonts from Google Fonts and viewer profile pictures from TikTok.
 - Settings live in your link, and scores live in your streaming app's browser storage. Nothing is sent to us.
+- The remote control sends **only** the words `reset`, `startRound` or `endRound` through the free public relay **ntfy.sh**, on your own random private channel. No gifts, names or stream data go through it.

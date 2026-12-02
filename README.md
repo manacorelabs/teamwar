@@ -18,7 +18,11 @@ Red team (punishers) vs blue team (helpers) tug-of-war bar for TikTok LIVE. View
 
 Click **Copy test link (fake gifts)** and paste that into your streaming app instead. Fake gifts arrive every 1–2 seconds, so you can check size and placement. Fake scores stay separate from your real battle. Swap in the real link before you go live.
 
-## Chat commands (you and your mods)
+## Remote control
+
+Settings gives you a private **remote control link**. Open it on your phone to **Reset battle**, **Start round** or **End round** while you're live.
+
+## Chat commands (beta)
 
 - `!teamreset`: new battle, scores to zero
 - `!roundstart`: start a timed round (only if round length is set)
@@ -38,4 +42,4 @@ Rounds are off by default (one endless battle). Set a round length to turn them 
 
 [Report a problem or idea](https://github.com/manacorelabs/teamwar/issues/new/choose). Please blur viewer names in screenshots.
 
-Your data stays on your PC. The page only loads fonts from Google Fonts and viewer avatars from TikTok. Settings live in the link, and scores live in your streaming app's browser storage.
+Your data stays on your PC. The page only loads fonts from Google Fonts and viewer avatars from TikTok. The remote control sends only the words reset / startRound / endRound through the free ntfy.sh relay on a random private channel. Settings live in the link, and scores live in your streaming app's browser storage.
