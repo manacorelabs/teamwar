@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team War Overlay</title>
+<style>
+  :root { --red: #ff2d55; --blue: #2d9bff; --ink: #fff; --plate: 0.78; --font: 'Bebas Neue'; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; overflow: hidden; color: var(--ink);
+    font-family: var(--font), 'Bahnschrift', 'Segoe UI', sans-serif; }
+  body.controls { background: #15151c; }
+
+  #stage { position: absolute; left: 50%; width: 1000px; transform-origin: top center; }
+  #stage.top { top: 20px; }
+  #stage.bottom { bottom: 20px; transform-origin: bottom center; }
+
+  /* header */
+  .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; margin-bottom: 6px; }
+  .team { display: flex; align-items: baseline; gap: 12px; }
+  .team.blue { justify-content: flex-end; }
+  .team .name { font-size: 44px; line-height: 1; letter-spacing: .04em; color: var(--c);
+    text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); }
+  .pips { display: flex; gap: 5px; }
+  .pip { width: 14px; height: 14px; transform: rotate(45deg); background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .clock { text-align: center; font-size: 22px; letter-spacing: .12em; padding: 4px 14px;
+    background: rgba(0,0,0,var(--plate)); border-radius: 4px; min-width: 150px; }
+  .clock b { font-size: 30px; letter-spacing: .06em; display: block; line-height: 1; }
+
+  /* the bar */
+  .bar { position: relative; height: 54px; border-radius: 6px; overflow: hidden;
+    background: rgba(0,0,0,var(--plate)); box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.08); }
+  .fill { position: absolute; top: 0; bottom: 0; transition: width .6s cubic-bezier(.2,1.3,.4,1); }
+  .fill.red { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--red) 70%, #000), var(--red)); }
+  .fill.blue { right: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--blue) 70%, #000), var(--blue)); }
+  .fill::after { content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 14px, transparent 14px 28px);
+    animation: slide 1.2s linear infinite; }
+  @keyframes slide { to { background-position: 61px 0; } }
+  .score { position: absolute; top: 50%; transform: translateY(-50%); font-size: 36px; z-index: 2;
+    text-shadow: 0 2px 4px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+  .score.red { left: 16px; } .score.blue { right: 16px; }
+  .knot { position: absolute; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; background: #fff; z-index: 3;
+    box-shadow: 0 0 14px #fff, 0 0 30px rgba(255,255,255,.7); transition: left .6s cubic-bezier(.2,1.3,.4,1); }
+  .bar.hit-red  { animation: shake-l .3s; } .bar.hit-blue { animation: shake-r .3s; }
+  @keyframes shake-l { 30% { transform: translateX(-6px); } 60% { transform: translateX(3px); } }
+  @keyframes shake-r { 30% { transform: translateX(6px); } 60% { transform: translateX(-3px); } }
+
+  /* floating +points */
+  .pop { position: absolute; top: 58px; font-size: 26px; white-space: nowrap; color: var(--c); z-index: 5;
+    text-shadow: 0 2px 0 #000, 0 0 10px var(--c); animation: rise 1.6s ease-out forwards; pointer-events: none; }
+  @keyframes rise { from { transform: translateY(0) scale(1.3); opacity: 1; } to { transform: translateY(-58px) scale(1); opacity: 0; } }
+
+  /* boards */
+  .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .board { background: rgba(0,0,0,var(--plate)); border-radius: 6px; padding: 8px 12px; border-top: 4px solid var(--c); }
+  .board.blue { text-align: right; }
+  .board h3 { margin: 0 0 4px; font-weight: 400; font-size: 20px; letter-spacing: .14em; color: var(--c); }
+  .row { display: flex; align-items: center; gap: 10px; font-size: 22px; height: 36px; }
+  .board.blue .row { flex-direction: row-reverse; }
+  .row .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .pts { font-variant-numeric: tabular-nums; opacity: .9; }
+  .av { width: 30px; height: 30px; border-radius: 50%; flex: none; background: var(--c) center/cover;
+    display: grid; place-items: center; font-size: 16px; border: 2px solid var(--c); }
+  .row:first-of-type .av { width: 34px; height: 34px; box-shadow: 0 0 12px var(--c); }
+  .empty { font-size: 18px; opacity: .55; height: 36px; line-height: 36px; }
+
+  /* round banner */
+  #banner { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  #banner .slab { padding: 18px 60px; font-size: 84px; letter-spacing: .05em; color: #fff; background: var(--c);
+    transform: skewX(-8deg); box-shadow: 0 0 60px var(--c); animation: bannerIn .5s cubic-bezier(.2,1.6,.4,1); }
+  #banner .slab small { display: block; font-size: 30px; letter-spacing: .2em; }
+  @keyframes bannerIn { from { transform: skewX(-8deg) scale(2.2); opacity: 0; } }
+
+  /* test controls */
+  #controls { display: none; position: fixed; left: 0; right: 0; bottom: 0; padding: 12px; gap: 8px; flex-wrap: wrap;
+    background: #0c0c11; border-top: 1px solid #333; font-family: 'Segoe UI', sans-serif; }
+  body.controls #controls { display: flex; }
+  #controls button { font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 4px; cursor: pointer; color: #fff;
+    background: #23232d; border: 1px solid #444; }
+  #controls .r { border-color: var(--red); } #controls .b { border-color: var(--blue); }
+  #conn { margin-left: auto; font-size: 13px; opacity: .8; align-self: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="head">
+    <div class="team red" style="--c:var(--red)"><span class="name" id="redName"></span><span class="pips" id="redPips"></span></div>
+    <div class="clock" id="clock"></div>
+    <div class="team blue" style="--c:var(--blue)"><span class="pips" id="bluePips"></span><span class="name" id="blueName"></span></div>
+  </div>
+  <div class="bar" id="bar">
+    <div class="fill red" id="redFill"></div>
+    <div class="fill blue" id="blueFill"></div>
+    <div class="knot" id="knot"></div>
+    <span class="score red" id="redScore">0</span>
+    <span class="score blue" id="blueScore">0</span>
+  </div>
+  <div class="boards" id="boards">
+    <div class="board red" style="--c:var(--red)"><h3 id="redBoardTitle"></h3><div id="redBoard"></div></div>
+    <div class="board blue" style="--c:var(--blue)"><h3 id="blueBoardTitle"></h3><div id="blueBoard"></div></div>
+  </div>
+</div>
+<div id="banner"></div>
+<div id="controls">
+  <button class="r" data-t="red" data-d="1">+1 red</button>
+  <button class="r" data-t="red" data-d="30">+30 red</button>
+  <button class="r" data-t="red" data-d="299">+299 red</button>
+  <button class="b" data-t="blue" data-d="1">+1 blue</button>
+  <button class="b" data-t="blue" data-d="30">+30 blue</button>
+  <button class="b" data-t="blue" data-d="299">+299 blue</button>
+  <button id="startRound">Start round</button>
+  <button id="endRound">End round now</button>
+  <button id="reset">Reset battle</button>
+  <span id="conn"></span>
+</div>
+
+<script src="teamwar-core.js"></script>
+<script>
+(function () {
+  const TW = window.TeamWar;
+  const params = new URLSearchParams(location.search);
+  const cfg = TW.decodeConfig(location.hash.slice(1) || params.get('c') || '');
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (params.get('controls') === '1') document.body.classList.add('controls');
+
+  // ---------- theme ----------
+  const root = document.documentElement.style;
+  root.setProperty('--red', cfg.red.color);
+  root.setProperty('--blue', cfg.blue.color);
+  root.setProperty('--ink', cfg.textColor);
+  root.setProperty('--plate', cfg.plateOpacity);
+  root.setProperty('--font', `'${cfg.font}'`);
+  if (cfg.font && cfg.font !== 'Bahnschrift') {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(cfg.font).replace(/%20/g, '+') + '&display=swap';
+    document.head.append(l);
+  }
+  const stage = $('stage');
+  stage.className = cfg.position === 'bottom' ? 'bottom' : 'top';
+  // Auto-fit: never wider or taller than the browser source, whatever size it is.
+  function fit() {
+    const pad = 40; // matches the 20px top/bottom offset
+    const ctl = document.body.classList.contains('controls') ? 90 : 0;
+    const w = stage.offsetWidth || 1000, h = stage.offsetHeight || 300;
+    const s = Math.min(cfg.scale, (innerWidth * 0.98) / w, (innerHeight - pad - ctl) / h);
+    stage.style.transform = `translateX(-50%) scale(${Math.max(0.1, s)})`;
+  }
+  fit();
+  addEventListener('resize', fit);
+  new ResizeObserver(fit).observe(stage);
+  document.fonts?.ready.then(fit);
+  $('redName').textContent = cfg.red.name;
+  $('blueName').textContent = cfg.blue.name;
+  $('redBoardTitle').textContent = 'TOP ' + cfg.red.name;
+  $('blueBoardTitle').textContent = 'TOP ' + cfg.blue.name;
+  $('boards').style.display = cfg.showBoards ? '' : 'none';
+
+  // ---------- state (survives a browser-source refresh) ----------
+  const KEY = 'teamwar-state';
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!state || !state.points) state = TW.newState(cfg, Date.now());
+  if (cfg.roundSeconds > 0 && !state.roundEndsAt && !state.roundOver) state.roundEndsAt = Date.now() + cfg.roundSeconds * 1000;
+  if (cfg.roundSeconds === 0) { state.roundEndsAt = 0; state.roundOver = false; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  // ---------- render ----------
+  function pips(n) { return Array.from({ length: Math.min(n, 10) }, () => '<i class="pip"></i>').join(''); }
+  function boardHtml(team) {
+    const rows = TW.board(state, team, cfg.boardSize);
+    if (!rows.length) return '<div class="empty">no gifts yet</div>';
+    return rows.map((u) => {
+      const av = u.avatar
+        ? `<span class="av" style="background-image:url('${esc(u.avatar)}')"></span>`
+        : `<span class="av">${esc(u.name.slice(0, 1).toUpperCase())}</span>`;
+      return `<div class="row">${av}<span class="who">@${esc(u.name)}</span><span class="pts">${u.points.toLocaleString()}</span></div>`;
+    }).join('');
+  }
+  function render() {
+    const s = TW.share(state);
+    const pct = Math.min(96, Math.max(4, s * 100)); // never fully hide a side
+    $('redFill').style.width = pct + '%';
+    $('blueFill').style.width = (100 - pct) + '%';
+    $('knot').style.left = pct + '%';
+    $('redScore').textContent = state.points.red.toLocaleString();
+    $('blueScore').textContent = state.points.blue.toLocaleString();
+    $('redPips').innerHTML = pips(state.wins.red);
+    $('bluePips').innerHTML = pips(state.wins.blue);
+    $('redBoard').innerHTML = boardHtml('red');
+    $('blueBoard').innerHTML = boardHtml('blue');
+    renderClock();
+  }
+  function renderClock() {
+    if (!cfg.roundSeconds) { $('clock').innerHTML = '<b>LIVE</b>BATTLE'; return; }
+    if (state.roundOver) { $('clock').innerHTML = `<b>READY</b>ROUND ${state.round + 1}`; return; }
+    const ms = Math.max(0, state.roundEndsAt - Date.now());
+    const m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000);
+    $('clock').innerHTML = `<b>${m}:${String(sec).padStart(2, '0')}</b>ROUND ${state.round}`;
+  }
+
+  function pop(team, text) {
+    const el = document.createElement('div');
+    el.className = 'pop';
+    el.style.setProperty('--c', `var(--${team})`);
+    el.style[team === 'red' ? 'left' : 'right'] = (22 + Math.random() * 12) + '%'; // gap between team name and clock
+    el.textContent = text;
+    stage.append(el);
+    setTimeout(() => el.remove(), 1700);
+    const bar = $('bar');
+    bar.classList.remove('hit-red', 'hit-blue');
+    void bar.offsetWidth;
+    bar.classList.add('hit-' + team);
+  }
+
+  function banner(winner) {
+    const b = $('banner');
+    if (winner === 'tie') b.innerHTML = '<div class="slab" style="--c:#555">DRAW<small>NO WINNER</small></div>';
+    else b.innerHTML = `<div class="slab" style="--c:var(--${winner})">${esc(cfg[winner].name)}<small>${esc(cfg.winBanner)}</small></div>`;
+    setTimeout(() => (b.innerHTML = ''), 5000);
+  }
+
+  // ---------- gifts ----------
+  let engineKinds = null;
+  function onGift(gift, forcedTeam) {
+    const team = forcedTeam || TW.teamFor(cfg, gift.giftName, engineKinds);
+    if (!team) return;
+    const p = TW.addGift(state, team, gift);
+    save();
+    render();
+    pop(team, `+${p.toLocaleString()} @${gift.user}`);
+  }
+
+  // NG4 engine (optional): gift -> effect -> punish/help decides the team.
+  if (cfg.engineUrl) {
+    fetch(cfg.engineUrl.replace(/\/$/, '') + '/effects').then((r) => r.json()).then((fx) => {
+      engineKinds = {};
+      for (const [gift, id] of Object.entries(fx.gifts || {})) if (fx.effects[id]) engineKinds[gift] = fx.effects[id].kind;
+    }).catch(() => {});
+  }
+
+  // Engine mode: the engine already listens to TikFinity, so it is the only gift
+  // source (no double counting), and its simulator gifts show up here too.
+  let connected = false;
+  if (cfg.engineUrl) {
+    const es = new EventSource(cfg.engineUrl.replace(/\/$/, '') + '/events');
+    es.onopen = () => { connected = true; status('engine'); };
+    es.onerror = () => { connected = false; status('engine'); };
+    es.onmessage = (m) => {
+      try {
+        const data = JSON.parse(m.data);
+        if (data.teamwar === 'reset') resetAll();
+        if (data.teamwar === 'endRound') endRound();
+        if (data.teamwar === 'startRound') startRound();
+        if (data.gift) onGift({ user: data.gift.user, avatar: data.gift.avatar || '', giftName: data.gift.giftName || '',
+          diamonds: Number(data.gift.diamonds) || 0, count: Number(data.gift.count) || 1 });
+      } catch (e) {}
+    };
+  }
+
+  // TikFinity (direct mode)
+  function connect() {
+    if (cfg.engineUrl) return;
+    let ws;
+    try { ws = new WebSocket(cfg.tikfinityUrl); } catch (e) { return setTimeout(connect, 5000); }
+    ws.onopen = () => { connected = true; status(); };
+    ws.onmessage = (m) => {
+      try {
+        const msg = JSON.parse(m.data);
+        const cmd = TW.parseCommand(cfg, msg);
+        if (cmd === 'reset') resetAll(); else if (cmd === 'startRound') startRound(); else if (cmd === 'endRound') endRound();
+        const g = TW.parseTikfinity(msg);
+        if (g) onGift(g);
+      } catch (e) {}
+    };
+    ws.onclose = () => { connected = false; status(); setTimeout(connect, 5000); };
+    ws.onerror = () => {};
+  }
+  function status(src) {
+    const name = src === 'engine' || cfg.engineUrl ? 'NG4 engine' : 'TikFinity';
+    $('conn').textContent = connected ? `● ${name} connected` : `○ ${name} not connected (test buttons still work)`;
+  }
+  status();
+  connect();
+
+  // Test gifts from the settings page (same browser) or the buttons below
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('teamwar') : null;
+  if (bc) bc.onmessage = (m) => {
+    if (m.data.type === 'gift') onGift(m.data.gift, m.data.team);
+    if (m.data.type === 'reset') resetAll();
+    if (m.data.type === 'endRound') endRound();
+    if (m.data.type === 'startRound') startRound();
+  };
+  const testNames = { red: ['opp_lord', 'chaosgremlin', 'sir_trolls'], blue: ['ninjamom', 'healbot', 'good_vibes'] };
+  document.querySelectorAll('#controls [data-t]').forEach((b) => b.onclick = () => {
+    const t = b.dataset.t;
+    onGift({ user: testNames[t][Math.floor(Math.random() * 3)], avatar: '', giftName: 'Test', diamonds: Number(b.dataset.d), count: 1 }, t);
+  });
+  function resetAll() { state = TW.newState(cfg, Date.now()); save(); render(); }
+  function endRound() { const w = TW.endRound(cfg, state, Date.now()); save(); render(); banner(w); }
+  function startRound() { TW.startRound(cfg, state, Date.now()); save(); render(); }
+  $('startRound').onclick = startRound;
+  $('reset').onclick = resetAll;
+  $('endRound').onclick = endRound;
+
+  // demo mode: random gifts every ~1.5s
+  if (params.get('demo') === '1') setInterval(() => {
+    const t = Math.random() < 0.55 ? 'red' : 'blue';
+    const d = [1, 1, 1, 5, 30, 99][Math.floor(Math.random() * 6)];
+    onGift({ user: testNames[t][Math.floor(Math.random() * 3)], avatar: '', giftName: 'Demo', diamonds: d, count: 1 }, t);
+  }, 1500);
+
+  // ---------- clock ----------
+  setInterval(() => {
+    const w = TW.checkRound(cfg, state, Date.now());
+    if (w) { save(); render(); banner(w); }
+    else renderClock();
+  }, 250);
+
+  render();
+})();
+</script>
+</body>
+</html>

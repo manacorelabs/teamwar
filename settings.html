@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team War: Settings</title>
+<style>
+  :root { --bg: #101016; --panel: #191921; --line: #2c2c38; --ink: #ececf1; --dim: #9a9aab; --accent: #ffcc33; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 'Segoe UI', system-ui, sans-serif; }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+  header span { color: var(--dim); }
+  main { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 62px); }
+  form { padding: 16px 20px 40px; border-right: 1px solid var(--line); overflow-y: auto; max-height: calc(100vh - 62px); }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 10px 14px 12px; background: var(--panel); }
+  legend { padding: 0 6px; font-weight: 600; color: var(--accent); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  label { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin: 7px 0; color: var(--dim); }
+  label.wide { grid-template-columns: 1fr; gap: 4px; }
+  input, select, textarea { font: inherit; color: var(--ink); background: #0d0d12; border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; width: 100%; }
+  input[type=color] { padding: 2px; height: 32px; }
+  input[type=checkbox] { width: auto; justify-self: start; }
+  textarea { min-height: 64px; resize: vertical; }
+  .hint { color: var(--dim); font-size: 12px; margin: 2px 0 0; }
+  .side { display: flex; flex-direction: column; }
+  .preview { flex: 1; position: relative; overflow: hidden; background:
+      linear-gradient(45deg, #1b1b24 25%, transparent 25%) 0 0/24px 24px,
+      linear-gradient(-45deg, #1b1b24 25%, transparent 25%) 0 0/24px 24px, #14141b; }
+  /* The preview is a real stream frame (portrait or landscape), scaled down to fit. */
+  .preview iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0;
+    outline: 2px dashed rgba(255,255,255,.15); }
+  .out { padding: 14px 20px; border-top: 1px solid var(--line); background: var(--panel); display: grid; gap: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row input { flex: 1; min-width: 240px; font-family: Consolas, monospace; font-size: 12px; }
+  button { font: inherit; padding: 7px 12px; border-radius: 5px; border: 1px solid var(--line); background: #24242e; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  button.r { border-color: var(--red, #ff2d55); } button.b { border-color: var(--blue, #2d9bff); }
+  #copied { color: var(--accent); opacity: 0; transition: opacity .2s; }
+</style>
+</head>
+<body>
+<header><h1>Team War</h1><span>Punishers vs Helpers overlay for TikTok LIVE</span></header>
+<main>
+  <form id="f">
+    <fieldset><legend>Red team</legend>
+      <label>Name <input name="red.name"></label>
+      <label>Color <input name="red.color" type="color"></label>
+      <label class="wide">Gifts that count for red <textarea name="redGifts"></textarea></label>
+      <p class="hint">One gift name per line, spelled exactly like TikTok shows it.</p>
+    </fieldset>
+    <fieldset><legend>Blue team</legend>
+      <label>Name <input name="blue.name"></label>
+      <label>Color <input name="blue.color" type="color"></label>
+      <label class="wide">Gifts that count for blue <textarea name="blueGifts"></textarea></label>
+    </fieldset>
+    <fieldset><legend>Gifts not on either list</legend>
+      <label>Count for <select name="unknownGifts"><option value="ignore">nobody</option><option value="red">red</option><option value="blue">blue</option></select></label>
+    </fieldset>
+    <fieldset><legend>Look</legend>
+      <label>Font <select name="font"></select></label>
+      <label>Text color <input name="textColor" type="color"></label>
+      <label>Panel darkness <input name="plateOpacity" type="range" min="0" max="1" step="0.05"></label>
+      <label>Size <input name="scale" type="range" min="0.5" max="1.6" step="0.05"></label>
+      <label>Position <select name="position"><option value="top">top</option><option value="bottom">bottom</option></select></label>
+    </fieldset>
+    <fieldset><legend>Rounds</legend>
+      <label>Round length (s) <input name="roundSeconds" type="number" min="0" step="10"></label>
+      <p class="hint">0 = no rounds: one endless battle, no timer (default).</p>
+      <label>Auto-start next round <input name="autoNextRound" type="checkbox"></label>
+      <p class="hint">Off: when a round ends, the overlay waits until you press Start round.</p>
+      <label>Win text <input name="winBanner"></label>
+    </fieldset>
+    <fieldset><legend>Leaderboards</legend>
+      <label>Show <input name="showBoards" type="checkbox"></label>
+      <label>Rows per team <input name="boardSize" type="number" min="1" max="5"></label>
+      <label>Keep between rounds <input name="keepBoardsBetweenRounds" type="checkbox"></label>
+    </fieldset>
+    <fieldset><legend>Connections</legend>
+      <label class="wide">TikFinity address <input name="tikfinityUrl"></label>
+      <label class="wide">Your TikTok @name <input name="hostUsername" placeholder="@yourname"></label>
+      <label>Mods can use commands <input name="modCommands" type="checkbox"></label>
+      <p class="hint">Type in your own LIVE chat: <b>!teamreset</b> (new battle), <b>!roundstart</b>, <b>!roundend</b>.</p>
+      <label class="wide">NG4 engine (optional) <input name="engineUrl" placeholder="http://localhost:8790"></label>
+      <p class="hint">With the engine set, gifts mapped to punishments go red and helps go blue automatically.</p>
+    </fieldset>
+  </form>
+
+  <div class="side">
+    <div class="preview"><iframe id="pv" title="Overlay preview"></iframe></div>
+    <div class="out">
+      <div class="row">
+        <button type="button" class="r" data-t="red" data-d="1">Test: Rose → red</button>
+        <button type="button" class="r" data-t="red" data-d="99">Test: 99 → red</button>
+        <button type="button" class="b" data-t="blue" data-d="1">Test: 1 → blue</button>
+        <button type="button" class="b" data-t="blue" data-d="299">Test: 299 → blue</button>
+        <button type="button" id="startRound">Start round</button>
+        <button type="button" id="endRound">End round</button>
+        <button type="button" id="reset">Reset battle</button>
+        <select id="frame" aria-label="Preview frame" style="width:auto">
+          <option value="1080x1920">Preview: portrait 1080×1920</option>
+          <option value="1920x1080">Preview: landscape 1920×1080</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="link" readonly aria-label="Overlay link">
+        <button type="button" class="primary" id="copy">Copy overlay link</button>
+        <span id="copied">Copied</span>
+      </div>
+      <p class="hint">Paste the link into TikTok LIVE Studio (Link source) or OBS (Browser source, same size as your canvas: 1080×1920 portrait or 1920×1080 landscape). Settings live inside the link, so save it somewhere.</p>
+      <p class="hint">Something broken or missing? <a href="https://github.com/manacorelabs/teamwar/issues/new/choose" target="_blank" rel="noopener" style="color:var(--accent)">Report a problem or idea</a> (free GitHub account needed).</p>
+    </div>
+  </div>
+</main>
+
+<script src="teamwar-core.js"></script>
+<script>
+(function () {
+  const TW = window.TeamWar;
+  const f = document.getElementById('f');
+  const SAVE = 'teamwar-settings';
+  let cfg;
+  try { cfg = TW.merge(TW.DEFAULTS, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch (e) { cfg = TW.merge(TW.DEFAULTS, {}); }
+  if (location.hash.length > 1) cfg = TW.decodeConfig(location.hash.slice(1)); // open an existing link's settings
+
+  const fontSel = f.elements.font;
+  for (const name of TW.FONTS) fontSel.add(new Option(name, name));
+
+  const get = (path) => path.split('.').reduce((o, k) => o[k], cfg);
+  const set = (path, v) => { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], cfg)[last] = v; };
+
+  // fill the form
+  for (const el of f.elements) {
+    if (!el.name) continue;
+    const v = get(el.name);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (Array.isArray(v)) el.value = v.join('\n');
+    else el.value = v;
+  }
+
+  function read() {
+    for (const el of f.elements) {
+      if (!el.name) continue;
+      let v;
+      if (el.type === 'checkbox') v = el.checked;
+      else if (el.tagName === 'TEXTAREA') v = el.value.split('\n').map((s) => s.trim()).filter(Boolean);
+      else if (el.type === 'number' || el.type === 'range') v = Number(el.value);
+      else v = el.value.trim();
+      set(el.name, v);
+    }
+    document.documentElement.style.setProperty('--red', cfg.red.color);
+    document.documentElement.style.setProperty('--blue', cfg.blue.color);
+  }
+
+  const base = new URL('overlay.html', location.href).href;
+  let timer;
+  function update() {
+    read();
+    localStorage.setItem(SAVE, JSON.stringify(cfg));
+    const code = TW.encodeConfig(cfg);
+    document.getElementById('link').value = base + '#' + code;
+    clearTimeout(timer); // don't reload the preview on every keystroke
+    timer = setTimeout(() => { document.getElementById('pv').src = base + '?preview=' + Date.now() + '#' + code; }, 250);
+  }
+  f.addEventListener('input', update);
+  update();
+
+  const pvBox = document.querySelector('.preview');
+  const frameSel = document.getElementById('frame');
+  frameSel.value = localStorage.getItem('teamwar-frame') || '1080x1920';
+  const fit = () => {
+    const [w, h] = frameSel.value.split('x').map(Number);
+    const s = Math.min(pvBox.clientWidth / w, pvBox.clientHeight / h);
+    const pv = document.getElementById('pv');
+    pv.style.width = w + 'px';
+    pv.style.height = h + 'px';
+    pv.style.transform = `scale(${s})`;
+    pv.style.left = (pvBox.clientWidth - w * s) / 2 + 'px';
+    pv.style.top = (pvBox.clientHeight - h * s) / 2 + 'px';
+  };
+  frameSel.onchange = () => { localStorage.setItem('teamwar-frame', frameSel.value); fit(); };
+  new ResizeObserver(fit).observe(pvBox);
+
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('teamwar') : null;
+  const names = { red: ['opp_lord', 'chaosgremlin'], blue: ['ninjamom', 'healbot'] };
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
+    const t = b.dataset.t;
+    bc && bc.postMessage({ type: 'gift', team: t, gift: { user: names[t][Math.floor(Math.random() * 2)], avatar: '', giftName: 'Test', diamonds: Number(b.dataset.d), count: 1 } });
+  });
+  // Round controls: the preview here (BroadcastChannel) and, through the engine, the overlay in LIVE Studio/OBS.
+  const control = (type) => {
+    bc && bc.postMessage({ type });
+    if (cfg.engineUrl) fetch(cfg.engineUrl.replace(/\/$/, '') + '/team/' + type, { method: 'POST', mode: 'no-cors' }).catch(() => {});
+  };
+  document.getElementById('startRound').onclick = () => control('startRound');
+  document.getElementById('endRound').onclick = () => control('endRound');
+  document.getElementById('reset').onclick = () => control('reset');
+  document.getElementById('copy').onclick = async () => {
+    const link = document.getElementById('link');
+    try { await navigator.clipboard.writeText(link.value); } catch (e) { link.select(); document.execCommand('copy'); }
+    const c = document.getElementById('copied');
+    c.style.opacity = 1;
+    setTimeout(() => (c.style.opacity = 0), 1500);
+  };
+})();
+</script>
+</body>
+</html>

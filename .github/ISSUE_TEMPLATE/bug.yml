@@ -1,0 +1,33 @@
+name: Problem
+description: Something in the overlay is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: Where is the overlay running?
+      options: [TikTok LIVE Studio, OBS, Streamlabs, Browser, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Stream layout
+      options: [Portrait (1080x1920), Landscape (1920x1080), Not sure]
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: "1. Sent a Rose\n2. Bar did not move"
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshot or clip
+      description: Drag images or video here. Please blur viewer names if you share them publicly.
