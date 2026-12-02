@@ -4,6 +4,8 @@ Red team (punishers) vs blue team (helpers) tug-of-war bar for TikTok LIVE. View
 
 **Open it:** https://manacorelabs.github.io/teamwar/
 
+📘 **New here? Follow the step-by-step [SETUP guide](SETUP.md).**
+
 ## Setup (about 2 minutes)
 
 1. Install and open **TikFinity Desktop**, connected to your TikTok account. The overlay reads gifts from TikFinity on your own PC.

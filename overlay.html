@@ -251,6 +251,8 @@
     es.onmessage = (m) => {
       try {
         const data = JSON.parse(m.data);
+        if (data.teampoints) onGift({ user: data.teampoints.user || 'someone', avatar: '', giftName: 'TikFinity action',
+          diamonds: Number(data.teampoints.points) || 1, count: 1 }, data.teampoints.team);
         if (data.teamwar === 'reset') resetAll();
         if (data.teamwar === 'endRound') endRound();
         if (data.teamwar === 'startRound') startRound();
