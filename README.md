@@ -22,6 +22,12 @@ Red team (punishers) vs blue team (helpers) tug-of-war bar for TikTok LIVE. View
 
 Rounds are off by default (one endless battle). Set a round length to turn them on. When a round ends, the overlay waits until you start the next one, unless you tick auto-start.
 
+## Not working?
+
+- **Bar doesn't move on gifts:** make sure TikFinity Desktop is open *before* you start, and connected to your LIVE.
+- **Check the connection:** open your overlay link in Chrome with `?controls=1` added before the `#` (`.../overlay.html?controls=1#...`). The bottom right says *TikFinity connected* or *not connected*. If Chrome asks to allow access to devices on your local network, click **Allow**: that's how the page reaches TikFinity on your PC.
+- **Cut off:** make the source box wider; the overlay scales to fit.
+
 ## Problems or ideas
 
 [Report a problem or idea](https://github.com/manacorelabs/teamwar/issues/new/choose). Please blur viewer names in screenshots.
